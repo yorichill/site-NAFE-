@@ -9,32 +9,6 @@ function HubPage({ accent, cardVariant, onNav }) {
     ? { ...(window.store.DEFAULT_HOME_SETTINGS || {}), ...(window.store.home_settings.get() || {}) }
     : (window.store?.DEFAULT_HOME_SETTINGS || {});
 
-  const [tweets, setTweets] = React.useState(window.DEFAULT_TWEETS || []);
-
-  React.useEffect(() => {
-    fetch("data/tweets.json")
-      .then(r => r.json())
-      .then(d => {
-        if (d.tweets && d.tweets.length > 0) setTweets(d.tweets);
-      })
-      .catch(() => {
-        if (window.DEFAULT_TWEETS) setTweets(window.DEFAULT_TWEETS);
-      });
-  }, []);
-
-  // Pinned tweet locking logic
-  const pinnedSettingId = window.store.settings ? window.store.settings.getPinnedTweetId() : null;
-  const pinnedTweet = (pinnedSettingId ? tweets.find(t => t.id === pinnedSettingId) : null)
-    || tweets.find(t => t.pinned)
-    || tweets[0];
-
-  const regularTweets = tweets
-    .filter(t => t.id !== pinnedTweet?.id)
-    .slice(0, 2);
-
-  // Position 0 is ALWAYS locked to the pinned tweet
-  const displayTweets = pinnedTweet ? [pinnedTweet, ...regularTweets] : tweets.slice(0, 3);
-
   return (
     <div className="nafe-page">
       {/* HERO — brutalist typographic wall */}
@@ -165,82 +139,6 @@ function HubPage({ accent, cardVariant, onNav }) {
               <p className="nafe-value-card__desc">{val.desc}</p>
             </div>
           ))}
-        </div>
-      </section>
-
-      {/* SECTION DERNIERS TWEETS @NAFEOFFICIEL (AVEC ÉPINGLÉ FIXÉ À GAUCHE) */}
-      <section className="nafe-hub-tweets">
-        <div className="nafe-hub-tweets__head">
-          <div>
-            <span className="nafe-eyebrow" style={{ color: accent || "var(--nafe-denim-blue)" }}>
-              {homeCfg.tweetsEyebrow || "FLUX OFFICIEL · TWITTER"}
-            </span>
-            <h2 className="nafe-display nafe-hub-tweets__title">
-              {homeCfg.tweetsTitle || "DERNIERS TWEETS"}<span style={{ color: accent || "var(--nafe-water-blue)" }}>.</span>
-            </h2>
-          </div>
-          <div className="nafe-hub-tweets__actions">
-            <button className="nafe-btn nafe-btn--ghost nafe-clip-card" onClick={() => onNav("#/news")}>
-              {homeCfg.tweetsCtaNews || "Toute l'actu →"}
-            </button>
-            <a 
-              href="https://x.com/NafeOfficiel" 
-              target="_blank" 
-              rel="noopener noreferrer" 
-              className="nafe-btn nafe-btn--accent nafe-clip-card" 
-              style={{ background: "#1d9bf0", textDecoration: "none" }}
-            >
-              {homeCfg.tweetsCtaFollow || "Suivre @NafeOfficiel"}
-            </a>
-          </div>
-        </div>
-
-        <div className="nafe-hub-tweets__grid">
-          {displayTweets.map((tweet, idx) => {
-            const isPinned = idx === 0 && Boolean(pinnedTweet && tweet.id === pinnedTweet.id);
-            const date = new Date(tweet.created_at).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }).toUpperCase();
-            return (
-              <a
-                key={tweet.id}
-                href={`https://x.com/NafeOfficiel/status/${tweet.id}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`nafe-hub-tweet-card nafe-clip-card ${isPinned ? "nafe-hub-tweet-card--pinned" : ""}`}
-              >
-                {isPinned && (
-                  <div className="nafe-pinned-badge">
-                    <span>TWEET ÉPINGLÉ</span>
-                  </div>
-                )}
-                <div className="nafe-hub-tweet-card__top">
-                  <div className="nafe-hub-tweet-card__avatar">
-                    <img src={window.NAFE_TWITTER_AVATAR || "https://pbs.twimg.com/profile_images/2089748890027196416/5diWkPDV_400x400.png"} alt="NAFE" />
-                  </div>
-                  <div className="nafe-hub-tweet-card__author">
-                    <span className="nafe-hub-tweet-card__name">NAFE</span>
-                    <span className="nafe-mono nafe-hub-tweet-card__handle">@NafeOfficiel · {date}</span>
-                  </div>
-                  <span className="nafe-hub-tweet-card__x nafe-mono">X</span>
-                </div>
-
-                <p className="nafe-hub-tweet-card__text">{tweet.text}</p>
-
-                {tweet.media && tweet.media.length > 0 && (
-                  <div className="nafe-hub-tweet-card__media">
-                    <img src={tweet.media[0].url} alt="Tweet media" />
-                  </div>
-                )}
-
-                <div className="nafe-hub-tweet-card__foot nafe-mono">
-                  <div className="nafe-hub-tweet-card__stats">
-                    <span>{tweet.public_metrics?.like_count || 0} LIKES</span>
-                    <span>{tweet.public_metrics?.retweet_count || 0} RETWEETS</span>
-                  </div>
-                  <span className="nafe-hub-tweet-card__link">VOIR SUR TWITTER →</span>
-                </div>
-              </a>
-            );
-          })}
         </div>
       </section>
 

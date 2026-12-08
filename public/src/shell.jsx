@@ -106,39 +106,6 @@ function UserPill({ onLogin, onRegister, onNav, accent }) {
   );
 }
 
-// ========== LatestTweetHeader ==========
-function LatestTweetHeader() {
-  const [tweet, setTweet] = useState(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchLatest = () => {
-      fetch("data/tweets.json")
-        .then(r => r.json())
-        .then(d => {
-          if (d.tweets && d.tweets.length > 0) setTweet(d.tweets[0]);
-          setLoading(false);
-        })
-        .catch(() => setLoading(false));
-    };
-    fetchLatest(); // fichier statique : un seul chargement suffit
-  }, []);
-
-  if (loading || !tweet) return null;
-
-  return (
-    <a 
-      href={`https://x.com/NafeOfficiel/status/${tweet.id}`}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="nafe-header__tweet"
-    >
-      <span className="nafe-header__tweet-x nafe-mono">X</span>
-      <span className="nafe-header__tweet-text">{tweet.text}</span>
-    </a>
-  );
-}
-
 // ========== NafeSymbol (Official Phoenix Icon from Brand Guide) ==========
 function NafeSymbol({ size = 30, className = "" }) {
   return (

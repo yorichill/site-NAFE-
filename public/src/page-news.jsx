@@ -1,50 +1,8 @@
 // NAFE — News / Actualités page
 const { useState: useNewsState, useEffect: useNewsEffect } = React;
 
-const TWEETS_API = "data/tweets.json";
-const CATS = ["Tout", "Twitter", "YouTube", "Twitch", "Compétition", "Annonce", "Transfert", "Analyse", "Structure", "Partenariat", "Académie"];
+const CATS = ["Tout", "YouTube", "Twitch", "Compétition", "Annonce", "Transfert", "Analyse", "Structure", "Partenariat", "Académie"];
 
-function TweetCard({ tweet, accent, isPinned }) {
-  const date = new Date(tweet.created_at).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
-  return (
-    <div className={`nafe-tweet-card nafe-clip-card ${isPinned ? "nafe-hub-tweet-card--pinned" : ""}`}>
-      {isPinned && (
-        <div className="nafe-pinned-badge">
-          <span>TWEET ÉPINGLÉ</span>
-        </div>
-      )}
-      <div className="nafe-tweet-header">
-        <div className="nafe-tweet-avatar">
-          <img src={window.NAFE_TWITTER_AVATAR || "https://pbs.twimg.com/profile_images/2089748890027196416/5diWkPDV_400x400.png"} alt="NAFE" />
-        </div>
-        <div className="nafe-tweet-info">
-          <div className="nafe-tweet-user">
-            <span className="nafe-tweet-name">NAFE</span>
-            <span className="nafe-tweet-handle">@NafeOfficiel · {date}</span>
-          </div>
-          <div className="nafe-tweet-x nafe-mono">X</div>
-        </div>
-      </div>
-      <div className="nafe-tweet-body">
-        <p className="nafe-tweet-text">{tweet.text}</p>
-        {tweet.media && tweet.media.length > 0 && (
-          <div className="nafe-tweet-media">
-            <img src={tweet.media[0].url} alt="Tweet media" className="nafe-tweet-img" />
-          </div>
-        )}
-      </div>
-      <div className="nafe-tweet-footer">
-        <div className="nafe-tweet-stats nafe-mono">
-          <span className="nafe-tweet-stat">{tweet.public_metrics.like_count} LIKES</span>
-          <span className="nafe-tweet-stat">{tweet.public_metrics.retweet_count} RETWEETS</span>
-        </div>
-        <a href={`https://x.com/NafeOfficiel/status/${tweet.id}`} target="_blank" rel="noopener" className="nafe-tweet-link nafe-mono" style={{ color: "var(--nafe-denim-blue)" }}>
-          VOIR SUR TWITTER →
-        </a>
-      </div>
-    </div>
-  );
-}
 
 function VideoCard({ news, accent }) {
   const isYoutube = news.cat === "YouTube";
@@ -77,42 +35,18 @@ function NewsPage({ accent }) {
   const allNews = window.store.news.list().slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
   const [cat, setCat]             = useNewsState("Tout");
-  const [tweets, setTweets]       = useNewsState(window.DEFAULT_TWEETS || []);
-
-  useNewsEffect(() => {
-    fetch(TWEETS_API)
-      .then(r => r.json())
-      .then(d => {
-        if (d.tweets && d.tweets.length > 0) {
-          setTweets(d.tweets);
-        }
-      })
-      .catch(() => {
-        if (window.DEFAULT_TWEETS) setTweets(window.DEFAULT_TWEETS);
-      });
-  }, []);
-
-  // Pinned tweet logic for NewsPage
-  const pinnedSettingId = window.store.settings ? window.store.settings.getPinnedTweetId() : null;
-  const pinnedTweet = (pinnedSettingId ? tweets.find(t => t.id === pinnedSettingId) : null)
-    || tweets.find(t => t.pinned)
-    || tweets[0];
-  const sortedTweets = pinnedTweet
-    ? [pinnedTweet, ...tweets.filter(t => t.id !== pinnedTweet.id)]
-    : tweets;
 
   const filteredNews = cat === "Tout" ? allNews : allNews.filter(n => n.cat === cat);
   
-  const showTweets = cat === "Tout" || cat === "Twitter";
   const showVideos = cat === "Tout" || cat === "YouTube" || cat === "Twitch";
-  const showArticles = cat !== "Twitter" && cat !== "YouTube" && cat !== "Twitch";
+  const showArticles = cat !== "YouTube" && cat !== "Twitch";
 
   return (
     <div className="nafe-page">
       <section className="nafe-news__hero">
         <span className="nafe-eyebrow" style={{ color: accent || "var(--nafe-denim-blue)" }}>Actualité · NAFE ESPORT</span>
         <h1 className="nafe-display nafe-team__title">ACTU<span style={{ color: accent || "var(--nafe-water-blue)" }}>.</span></h1>
-        <p className="nafe-team__lede">Les derniers tweets officiels, vidéos compétitives et annonces du club.</p>
+        <p className="nafe-team__lede">Vidéos compétitives et annonces du club.</p>
       </section>
 
       <section className="nafe-news__filter">
@@ -135,20 +69,6 @@ function NewsPage({ accent }) {
           <div className="nafe-news__grid" style={{ marginTop: 40 }}>
             {allNews.filter(n => (n.cat === "YouTube" || n.cat === "Twitch") && (cat === "Tout" || n.cat === cat)).map(v => (
               <VideoCard key={v.id} news={v} accent={accent} />
-            ))}
-          </div>
-        )}
-
-        {/* TWEETS SECTION (PINNED FIRST) */}
-        {showTweets && sortedTweets.length > 0 && (
-          <div className="nafe-tweet-grid" style={{ marginTop: 40 }}>
-            {sortedTweets.map((t, idx) => (
-              <TweetCard 
-                key={t.id} 
-                tweet={t} 
-                accent={accent} 
-                isPinned={idx === 0 && Boolean(pinnedTweet && t.id === pinnedTweet.id)}
-              />
             ))}
           </div>
         )}
