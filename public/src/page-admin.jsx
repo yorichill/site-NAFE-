@@ -30,7 +30,6 @@ function AdminPage({ accent }) {
   const [tab, setTab] = useAdminState(adminRoute());
 
   useAdminEffect(() => {
-    try { window.store.seedAdmins(); } catch (e) {}
     const onHash = () => setTab(adminRoute());
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
@@ -38,8 +37,6 @@ function AdminPage({ accent }) {
 
   // ---- Guard : seuls les admins connectés accèdent à la console ----
   const user = window.store.currentUser();
-  const defaultAdmins = window.store.DEFAULT_ADMINS || [];
-
   if (!user) {
     return (
       <div className="nafe-page">
@@ -51,54 +48,13 @@ function AdminPage({ accent }) {
             AUTHENTIFICATION REQUISE<span style={{ color: accent }}>.</span>
           </h2>
           <p className="nafe-empty__text" style={{ maxWidth: 560, marginInline: "auto" }}>
-            La console admin est réservée aux administrateurs NAFE. Des comptes admin avec accès complet ont été injectés dans le système :
+            La console admin est réservée aux administrateurs NAFE. Connecte-toi avec un compte admin pour continuer.
           </p>
-
-          {/* Cartes des identifiants admin injectés */}
-          <div className="nafe-injected-admin-card nafe-clip-card" style={{ marginTop: 22, textAlign: "left", width: "100%" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
-              <span className="nafe-mono" style={{ fontSize: 11, color: accent, letterSpacing: "0.1em" }}>
-                ◈ COMPTES ADMINISTRATEURS INJECTÉS
-              </span>
-              <span className="nafe-badge nafe-badge--sm" style={{ borderColor: "rgba(255,255,255,0.2)" }}>
-                3 Comptes Prêts
-              </span>
-            </div>
-
-            <div className="nafe-injected-admin-grid">
-              {defaultAdmins.map((adm) => (
-                <div key={adm.id} className="nafe-injected-admin-item">
-                  <div className="nafe-injected-admin-item__info">
-                    <span className="nafe-injected-admin-item__title">{adm.title}</span>
-                    <strong className="nafe-injected-admin-item__user">{adm.username}</strong>
-                    <span className="nafe-mono nafe-injected-admin-item__cred">
-                      {adm.email} · <span style={{ color: accent }}>{adm.password}</span>
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    className="nafe-btn nafe-btn--sm nafe-btn--accent"
-                    style={{ background: accent }}
-                    onClick={() => window.store.loginAsAdmin(adm.email)}
-                    title={`Connexion immédiate en tant que ${adm.username}`}
-                  >
-                    Se connecter
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
 
           <div style={{ display: "flex", gap: 12, marginTop: 24, flexWrap: "wrap", justifyContent: "center" }}>
             <button
               className="nafe-btn nafe-btn--accent"
               style={{ background: accent }}
-              onClick={() => window.store.loginAsAdmin("admin@nafe.gg")}
-            >
-              Déverrouiller la console admin (AdminNAFE)
-            </button>
-            <button
-              className="nafe-btn nafe-btn--ghost"
               onClick={() => window.openAuth && window.openAuth("login")}
             >
               Formulaire de connexion
@@ -121,22 +77,9 @@ function AdminPage({ accent }) {
           </h2>
           <p className="nafe-empty__text">
             Tu es actuellement connecté avec <strong>{user.username}</strong> (rôle : {user.role}).
-            Pour administrer le site, promeus ce compte ou bascule sur l'un des comptes admin injectés.
+            Demande à un administrateur de promouvoir ton compte.
           </p>
           <div style={{ display: "flex", gap: 12, marginTop: 20, flexWrap: "wrap", justifyContent: "center" }}>
-            <button
-              className="nafe-btn nafe-btn--accent"
-              style={{ background: accent }}
-              onClick={() => window.store.promoteToAdmin(user.id)}
-            >
-              Promouvoir mon compte "{user.username}" en Admin
-            </button>
-            <button
-              className="nafe-btn nafe-btn--ghost"
-              onClick={() => window.store.loginAsAdmin("admin@nafe.gg")}
-            >
-              Basculer sur AdminNAFE
-            </button>
             <a className="nafe-btn nafe-btn--ghost" href="#/">
               ← Accueil
             </a>
@@ -172,20 +115,6 @@ function AdminPage({ accent }) {
             </span>
           </div>
           <div className="nafe-admin-session-bar__right">
-            <span className="nafe-mono" style={{ fontSize: 11, color: "rgba(255,255,255,0.4)" }}>
-              Basculer vers :
-            </span>
-            {defaultAdmins.filter(a => a.id !== user.id).map(a => (
-              <button
-                key={a.id}
-                type="button"
-                className="nafe-admin-switcher-btn"
-                onClick={() => window.store.loginAsAdmin(a.email)}
-                title={`Passer sur ${a.username}`}
-              >
-                {a.username}
-              </button>
-            ))}
             <button
               type="button"
               className="nafe-admin-switcher-btn nafe-admin-switcher-btn--logout"
@@ -1056,34 +985,8 @@ function UsersAdmin({ accent, currentUser }) {
     .slice()
     .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
 
-  const defaultAdmins = window.store.DEFAULT_ADMINS || [];
-
   return (
     <div className="nafe-admin__section">
-      <div className="nafe-admin__card" style={{ marginBottom: 20 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
-          <div>
-            <h3 className="nafe-display" style={{ margin: 0, fontSize: 18 }}>
-              COMPTES ADMINISTRATEURS INJECTÉS<span style={{ color: accent }}>.</span>
-            </h3>
-            <p className="nafe-mono" style={{ fontSize: 12, color: "rgba(255,255,255,0.6)", margin: "4px 0 0" }}>
-              3 comptes officiels injectés dans le store (AdminNAFE, StaffNAFE, Mathia).
-            </p>
-          </div>
-          <button
-            type="button"
-            className="nafe-btn nafe-btn--sm nafe-btn--accent"
-            style={{ background: accent }}
-            onClick={() => {
-              window.store.seedAdmins();
-              alert("Comptes administrateurs vérifiés et réinjectés avec succès !");
-            }}
-          >
-            Réinjecter / Synchroniser les Admins
-          </button>
-        </div>
-      </div>
-
       <DataTable
         accent={accent}
         empty="Aucun utilisateur."
@@ -1125,146 +1028,6 @@ function UsersAdmin({ accent, currentUser }) {
   );
 }
 
-// ============================================================
-//  Pinned Tweet Manager (Gestion du tweet épinglé à gauche)
-// ============================================================
-function PinnedTweetManager({ accent }) {
-  window.store.useVersion();
-  const [tweets, setTweets] = useAdminState(window.DEFAULT_TWEETS || []);
-  const [pinnedId, setPinnedId] = useAdminState(
-    window.store.settings ? window.store.settings.getPinnedTweetId() : "2098488608801935761"
-  );
-  const [customId, setCustomId] = useAdminState("");
-
-  useAdminEffect(() => {
-    fetch("/api/tweets")
-      .then(r => r.json())
-      .then(d => {
-        if (d.tweets && d.tweets.length > 0) setTweets(d.tweets);
-      })
-      .catch(() => {});
-  }, []);
-
-  const currentPinned = tweets.find(t => t.id === pinnedId) || tweets[0];
-
-  function handlePin(id) {
-    if (!id) return;
-    if (window.store.settings) {
-      window.store.settings.setPinnedTweetId(id);
-      setPinnedId(id);
-    }
-  }
-
-  return (
-    <div className="nafe-admin-pinned-panel nafe-clip-card">
-      <div className="nafe-admin-pinned-panel__head">
-        <div>
-          <span className="nafe-eyebrow" style={{ color: "var(--nafe-denim-blue)" }}>Twitter · Position Gauche Verrouillée</span>
-          <h3 className="nafe-display" style={{ margin: "6px 0 0", fontSize: 22, color: "#FFFFFF" }}>
-            TWEET ÉPINGLÉ SUR L'ACCUEIL
-          </h3>
-        </div>
-        <span className="nafe-pinned-badge">
-          <span>POSITION GAUCHE VERROUILLÉE</span>
-        </span>
-      </div>
-
-      <p style={{ fontSize: 13, opacity: 0.7, lineHeight: 1.5, margin: "0 0 20px" }}>
-        Le tweet sélectionné ci-dessous reste verrouillé en première position (à gauche) sur l'accueil. Si Nafe publie un nouveau tweet épinglé, choisissez-le ci-dessous pour qu'il prenne immédiatement sa place.
-      </p>
-
-      {/* Tweet actuellement épinglé */}
-      {currentPinned && (
-        <div style={{
-          background: "linear-gradient(135deg, rgba(2, 136, 209, 0.12) 0%, rgba(51, 51, 51, 0.35) 100%)",
-          border: "1px solid var(--nafe-denim-blue)",
-          padding: 20,
-          marginBottom: 20
-        }}>
-          <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
-            <span className="nafe-mono" style={{ color: "var(--nafe-denim-blue)", fontSize: 11, fontWeight: 700 }}>
-              ACTUELLEMENT AFFICHÉ À GAUCHE (ID: {currentPinned.id})
-            </span>
-            <span className="nafe-mono" style={{ opacity: 0.5, fontSize: 11 }}>
-              {new Date(currentPinned.created_at).toLocaleDateString("fr-FR")}
-            </span>
-          </div>
-          <p style={{ margin: 0, fontSize: 14, color: "#fff", whiteSpace: "pre-wrap" }}>{currentPinned.text}</p>
-        </div>
-      )}
-
-      {/* Remplacer par un autre tweet */}
-      <div style={{ marginTop: 20 }}>
-        <h4 className="nafe-display" style={{ fontSize: 15, margin: "0 0 12px", color: "var(--nafe-denim-blue)" }}>
-          Changer le tweet fixé à gauche :
-        </h4>
-        <div style={{ display: "flex", flexDirection: "column", gap: 10, maxHeight: 240, overflowY: "auto", paddingRight: 8 }}>
-          {tweets.map(t => {
-            const isThisPinned = t.id === currentPinned?.id;
-            return (
-              <div 
-                key={t.id}
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  padding: "10px 14px",
-                  background: isThisPinned ? "rgba(2, 136, 209, 0.15)" : "rgba(255,255,255,0.02)",
-                  border: isThisPinned ? "1px solid var(--nafe-denim-blue)" : "1px solid rgba(255,255,255,0.06)",
-                  gap: 16
-                }}
-              >
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div className="nafe-mono" style={{ fontSize: 10, opacity: 0.5, marginBottom: 2 }}>
-                    {new Date(t.created_at).toLocaleDateString("fr-FR")} · ID: {t.id}
-                  </div>
-                  <p style={{ margin: 0, fontSize: 13, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", opacity: 0.9 }}>
-                    {t.text}
-                  </p>
-                </div>
-                {isThisPinned ? (
-                  <span className="nafe-mono" style={{ color: "var(--nafe-denim-blue)", fontSize: 11, fontWeight: 700, whiteSpace: "nowrap" }}>
-                    ACTIF
-                  </span>
-                ) : (
-                  <button 
-                    className="nafe-btn nafe-btn--ghost nafe-btn--sm"
-                    style={{ whiteSpace: "nowrap", padding: "6px 12px", fontSize: 10 }}
-                    onClick={() => handlePin(t.id)}
-                  >
-                    Fixer à gauche
-                  </button>
-                )}
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Option saisie manuelle d'un ID de tweet */}
-        <div style={{ display: "flex", gap: 12, marginTop: 16 }}>
-          <input 
-            type="text" 
-             
-            value={customId}
-            onChange={(e) => setCustomId(e.target.value)}
-            style={{ flex: 1, padding: "10px 14px", background: "rgba(0,0,0,0.4)", border: "1px solid rgba(255,255,255,0.15)", color: "#fff", fontFamily: "JetBrains Mono", fontSize: 12 }}
-          />
-          <button 
-            className="nafe-btn nafe-btn--accent nafe-btn--sm"
-            style={{ background: accent || "var(--nafe-water-blue)" }}
-            onClick={() => {
-              if (!customId.trim()) return alert("Veuillez saisir un ID de tweet valide");
-              handlePin(customId.trim());
-              setCustomId("");
-            }}
-          >
-            Définir comme épinglé
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 // ============================================================
 //  Socials (réseaux sociaux)
@@ -1294,9 +1057,6 @@ function SocialsAdmin({ accent }) {
 
   return (
     <div className="nafe-admin__section">
-      {/* Panneau de verrouillage du Tweet Épinglé */}
-      <PinnedTweetManager accent={accent} />
-
       <div className="nafe-admin__note">
         <span className="nafe-mono" style={{ color: accent }}>ⓘ RÉSEAUX</span>
         <p>Ajoute ici les liens vers vos réseaux sociaux. Ils s'affichent sur la page <strong>Contact</strong>.
@@ -2555,46 +2315,10 @@ function HomeAdmin({ accent }) {
           </div>
         </div>
 
-        {/* 3. SECTION FIL TWITTER / X */}
+        {/* 3. SECTION MANIFESTE (BAS DE PAGE) */}
         <div className="nafe-admin__card" style={{ marginBottom: 24 }}>
           <h4 className="nafe-display" style={{ margin: "0 0 16px", fontSize: 16, color: accent }}>
-            3. SECTION RESEAUX SOCIAUX & FIL D'ACTUALITES
-          </h4>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 16 }}>
-            <Field label="Surtitre">
-              <input
-                value={form.tweetsEyebrow || ""}
-                onChange={(e) => handleField("tweetsEyebrow", e.target.value)}
-              />
-            </Field>
-
-            <Field label="Titre principal">
-              <input
-                value={form.tweetsTitle || ""}
-                onChange={(e) => handleField("tweetsTitle", e.target.value)}
-              />
-            </Field>
-
-            <Field label="Intitule du bouton vers les actualites">
-              <input
-                value={form.tweetsCtaNews || ""}
-                onChange={(e) => handleField("tweetsCtaNews", e.target.value)}
-              />
-            </Field>
-
-            <Field label="Intitule du bouton suivre sur Twitter / X">
-              <input
-                value={form.tweetsCtaFollow || ""}
-                onChange={(e) => handleField("tweetsCtaFollow", e.target.value)}
-              />
-            </Field>
-          </div>
-        </div>
-
-        {/* 4. SECTION MANIFESTE (BAS DE PAGE) */}
-        <div className="nafe-admin__card" style={{ marginBottom: 24 }}>
-          <h4 className="nafe-display" style={{ margin: "0 0 16px", fontSize: 16, color: accent }}>
-            4. SECTION MANIFESTE (BAS DE PAGE)
+            3. SECTION MANIFESTE (BAS DE PAGE)
           </h4>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 16, marginBottom: 20 }}>
             <Field label="Surtitre du manifeste">
