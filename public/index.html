@@ -66,7 +66,7 @@
         );
         if (!localUser) {
           // Auto-register in local store to give them a profile
-          const role = window.store.users.list().length === 0 ? "admin" : "user";
+          const role = window.store.hasAdmin() ? "user" : "admin";
           localUser = window.store.users.add({
             id: session.user.id,
             email,
@@ -98,7 +98,6 @@
 
     // Migration données : renomme les anciens slugs (lol→rl) dans le localStorage
     window.store.migrate();
-    try { window.store.seedAdmins(); } catch (e) {}
 
     function parseRoute() {
       const h = location.hash.replace(/^#/, "") || "/";
@@ -191,43 +190,9 @@
       );
     }
 
+    // Version statique : le paiement en ligne est désactivé pour l'instant.
+    // Il pourra revenir plus tard via Stripe Payment Links ou HelloAsso.
     function ShopSoon({ accent }) {
-      const [products, setProducts] = useState([]);
-      const [loading, setLoading] = useState(true);
-
-      useEffect(() => {
-        async function load() {
-          if (!window.supabase) return;
-          const { data, error } = await window.supabase.from("products").select("*").order("created_at", { ascending: false });
-          if (!error && data) setProducts(data);
-          setLoading(false);
-        }
-        load();
-      }, []);
-
-      async function buyProduct(p) {
-        try {
-          const res = await fetch("/api/checkout", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ 
-              productId: p.id, 
-              name: p.name, 
-              price: p.price, 
-              size: Array.isArray(p.sizes) ? p.sizes[0] : p.sizes // defaulting to first size for simplicity
-            })
-          });
-          const data = await res.json();
-          if (data.url) {
-            window.location.href = data.url;
-          } else {
-            alert(data.error || "Erreur de paiement");
-          }
-        } catch(e) {
-          alert("Erreur: " + e.message);
-        }
-      }
-
       return (
         <div className="nafe-page">
           <section className="nafe-team__hero">
@@ -237,32 +202,10 @@
           </section>
 
           <section className="nafe-section mt-8">
-            {loading ? (
-              <p className="nafe-mono text-steel-grey">Chargement du catalogue...</p>
-            ) : products.length === 0 ? (
-              <div className="nafe-empty nafe-empty--panel">
-                <span className="nafe-mono" style={{ color: accent }}>RUPTURE DE STOCK</span>
-                <p className="nafe-empty__text">La boutique est actuellement vide. Revenez plus tard.</p>
-              </div>
-            ) : (
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: 24, marginTop: 32 }}>
-                {products.map(p => (
-                  <div key={p.id} className="nafe-clip-card" style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", padding: 24, display: "flex", flexDirection: "column" }}>
-                    {p.image_url && <img src={p.image_url} alt={p.name} style={{ width: "100%", height: 240, objectFit: "contain", marginBottom: 24 }} />}
-                    <h3 className="nafe-display" style={{ fontSize: 24, marginBottom: 8 }}>{p.name}</h3>
-                    <p className="nafe-mono" style={{ color: accent, marginBottom: 16 }}>{p.price} €</p>
-                    <p className="nafe-mono" style={{ fontSize: 10, color: "rgba(255,255,255,0.5)", marginBottom: 24 }}>Tailles: {Array.isArray(p.sizes) ? p.sizes.join(", ") : p.sizes}</p>
-                    <button 
-                      className="nafe-btn nafe-btn--accent" 
-                      style={{ background: accent, width: "100%", justifyContent: "center", marginTop: "auto" }}
-                      onClick={() => buyProduct(p)}
-                    >
-                      Acheter maintenant
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
+            <div className="nafe-empty nafe-empty--panel">
+              <span className="nafe-mono" style={{ color: accent }}>BIENTÔT DISPONIBLE</span>
+              <p className="nafe-empty__text">La boutique arrive prochainement. Suivez nos réseaux pour être prévenus du lancement.</p>
+            </div>
           </section>
         </div>
       );

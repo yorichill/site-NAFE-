@@ -8,7 +8,7 @@ function SocialFeed({ accent }) {
   const news = window.store.news.list().slice(0, 5);
 
   React.useEffect(() => {
-    fetch("/api/tweets")
+    fetch("data/tweets.json")
       .then(r => r.json())
       .then(d => {
         if (d.tweets && d.tweets.length > 0) setTweets(d.tweets);

@@ -30,7 +30,6 @@ function AdminPage({ accent }) {
   const [tab, setTab] = useAdminState(adminRoute());
 
   useAdminEffect(() => {
-    try { window.store.seedAdmins(); } catch (e) {}
     const onHash = () => setTab(adminRoute());
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
@@ -38,8 +37,6 @@ function AdminPage({ accent }) {
 
   // ---- Guard : seuls les admins connectés accèdent à la console ----
   const user = window.store.currentUser();
-  const defaultAdmins = window.store.DEFAULT_ADMINS || [];
-
   if (!user) {
     return (
       <div className="nafe-page">
@@ -51,54 +48,13 @@ function AdminPage({ accent }) {
             AUTHENTIFICATION REQUISE<span style={{ color: accent }}>.</span>
           </h2>
           <p className="nafe-empty__text" style={{ maxWidth: 560, marginInline: "auto" }}>
-            La console admin est réservée aux administrateurs NAFE. Des comptes admin avec accès complet ont été injectés dans le système :
+            La console admin est réservée aux administrateurs NAFE. Connecte-toi avec un compte admin pour continuer.
           </p>
-
-          {/* Cartes des identifiants admin injectés */}
-          <div className="nafe-injected-admin-card nafe-clip-card" style={{ marginTop: 22, textAlign: "left", width: "100%" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
-              <span className="nafe-mono" style={{ fontSize: 11, color: accent, letterSpacing: "0.1em" }}>
-                ◈ COMPTES ADMINISTRATEURS INJECTÉS
-              </span>
-              <span className="nafe-badge nafe-badge--sm" style={{ borderColor: "rgba(255,255,255,0.2)" }}>
-                3 Comptes Prêts
-              </span>
-            </div>
-
-            <div className="nafe-injected-admin-grid">
-              {defaultAdmins.map((adm) => (
-                <div key={adm.id} className="nafe-injected-admin-item">
-                  <div className="nafe-injected-admin-item__info">
-                    <span className="nafe-injected-admin-item__title">{adm.title}</span>
-                    <strong className="nafe-injected-admin-item__user">{adm.username}</strong>
-                    <span className="nafe-mono nafe-injected-admin-item__cred">
-                      {adm.email} · <span style={{ color: accent }}>{adm.password}</span>
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    className="nafe-btn nafe-btn--sm nafe-btn--accent"
-                    style={{ background: accent }}
-                    onClick={() => window.store.loginAsAdmin(adm.email)}
-                    title={`Connexion immédiate en tant que ${adm.username}`}
-                  >
-                    Se connecter
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
 
           <div style={{ display: "flex", gap: 12, marginTop: 24, flexWrap: "wrap", justifyContent: "center" }}>
             <button
               className="nafe-btn nafe-btn--accent"
               style={{ background: accent }}
-              onClick={() => window.store.loginAsAdmin("admin@nafe.gg")}
-            >
-              Déverrouiller la console admin (AdminNAFE)
-            </button>
-            <button
-              className="nafe-btn nafe-btn--ghost"
               onClick={() => window.openAuth && window.openAuth("login")}
             >
               Formulaire de connexion
@@ -121,22 +77,9 @@ function AdminPage({ accent }) {
           </h2>
           <p className="nafe-empty__text">
             Tu es actuellement connecté avec <strong>{user.username}</strong> (rôle : {user.role}).
-            Pour administrer le site, promeus ce compte ou bascule sur l'un des comptes admin injectés.
+            Demande à un administrateur de promouvoir ton compte.
           </p>
           <div style={{ display: "flex", gap: 12, marginTop: 20, flexWrap: "wrap", justifyContent: "center" }}>
-            <button
-              className="nafe-btn nafe-btn--accent"
-              style={{ background: accent }}
-              onClick={() => window.store.promoteToAdmin(user.id)}
-            >
-              Promouvoir mon compte "{user.username}" en Admin
-            </button>
-            <button
-              className="nafe-btn nafe-btn--ghost"
-              onClick={() => window.store.loginAsAdmin("admin@nafe.gg")}
-            >
-              Basculer sur AdminNAFE
-            </button>
             <a className="nafe-btn nafe-btn--ghost" href="#/">
               ← Accueil
             </a>
@@ -172,20 +115,6 @@ function AdminPage({ accent }) {
             </span>
           </div>
           <div className="nafe-admin-session-bar__right">
-            <span className="nafe-mono" style={{ fontSize: 11, color: "rgba(255,255,255,0.4)" }}>
-              Basculer vers :
-            </span>
-            {defaultAdmins.filter(a => a.id !== user.id).map(a => (
-              <button
-                key={a.id}
-                type="button"
-                className="nafe-admin-switcher-btn"
-                onClick={() => window.store.loginAsAdmin(a.email)}
-                title={`Passer sur ${a.username}`}
-              >
-                {a.username}
-              </button>
-            ))}
             <button
               type="button"
               className="nafe-admin-switcher-btn nafe-admin-switcher-btn--logout"
@@ -1056,34 +985,8 @@ function UsersAdmin({ accent, currentUser }) {
     .slice()
     .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
 
-  const defaultAdmins = window.store.DEFAULT_ADMINS || [];
-
   return (
     <div className="nafe-admin__section">
-      <div className="nafe-admin__card" style={{ marginBottom: 20 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
-          <div>
-            <h3 className="nafe-display" style={{ margin: 0, fontSize: 18 }}>
-              COMPTES ADMINISTRATEURS INJECTÉS<span style={{ color: accent }}>.</span>
-            </h3>
-            <p className="nafe-mono" style={{ fontSize: 12, color: "rgba(255,255,255,0.6)", margin: "4px 0 0" }}>
-              3 comptes officiels injectés dans le store (AdminNAFE, StaffNAFE, Mathia).
-            </p>
-          </div>
-          <button
-            type="button"
-            className="nafe-btn nafe-btn--sm nafe-btn--accent"
-            style={{ background: accent }}
-            onClick={() => {
-              window.store.seedAdmins();
-              alert("Comptes administrateurs vérifiés et réinjectés avec succès !");
-            }}
-          >
-            Réinjecter / Synchroniser les Admins
-          </button>
-        </div>
-      </div>
-
       <DataTable
         accent={accent}
         empty="Aucun utilisateur."
@@ -1137,7 +1040,7 @@ function PinnedTweetManager({ accent }) {
   const [customId, setCustomId] = useAdminState("");
 
   useAdminEffect(() => {
-    fetch("/api/tweets")
+    fetch("data/tweets.json")
       .then(r => r.json())
       .then(d => {
         if (d.tweets && d.tweets.length > 0) setTweets(d.tweets);

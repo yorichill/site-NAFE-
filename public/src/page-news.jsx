@@ -1,7 +1,7 @@
 // NAFE — News / Actualités page
 const { useState: useNewsState, useEffect: useNewsEffect } = React;
 
-const TWEETS_API = "/api/tweets";
+const TWEETS_API = "data/tweets.json";
 const CATS = ["Tout", "Twitter", "YouTube", "Twitch", "Compétition", "Annonce", "Transfert", "Analyse", "Structure", "Partenariat", "Académie"];
 
 function TweetCard({ tweet, accent, isPinned }) {

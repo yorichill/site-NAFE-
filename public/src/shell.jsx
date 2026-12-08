@@ -113,7 +113,7 @@ function LatestTweetHeader() {
 
   useEffect(() => {
     const fetchLatest = () => {
-      fetch("/api/tweets")
+      fetch("data/tweets.json")
         .then(r => r.json())
         .then(d => {
           if (d.tweets && d.tweets.length > 0) setTweet(d.tweets[0]);
@@ -121,9 +121,7 @@ function LatestTweetHeader() {
         })
         .catch(() => setLoading(false));
     };
-    fetchLatest();
-    const timer = setInterval(fetchLatest, 60000); // refresh every minute
-    return () => clearInterval(timer);
+    fetchLatest(); // fichier statique : un seul chargement suffit
   }, []);
 
   if (loading || !tweet) return null;

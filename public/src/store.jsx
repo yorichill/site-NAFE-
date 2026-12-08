@@ -303,39 +303,9 @@
     getTrophiesByTeam: (team) =>
       trophies.list().filter((t) => t.team === team),
 
-    // --- Auth helpers & Injected Admins ---
-    DEFAULT_ADMINS: [
-      {
-        id: "us_admin_nafe",
-        email: "admin@nafe.gg",
-        username: "AdminNAFE",
-        password: "admin2026",
-        role: "admin",
-        title: "Administrateur Principal",
-        xp: 12500,
-        badges: ["Premier Pas", "Staff NAFE", "Pronostiqueur", "Fidèle"]
-      },
-      {
-        id: "us_staff_nafe",
-        email: "staff@nafe.gg",
-        username: "StaffNAFE",
-        password: "staff2026",
-        role: "admin",
-        title: "Staff & Modération",
-        xp: 8500,
-        badges: ["Premier Pas", "Staff NAFE"]
-      },
-      {
-        id: "us_direction_nafe",
-        email: "direction@nafe.gg",
-        username: "Mathia",
-        password: "nafe2026",
-        role: "admin",
-        title: "Direction & Fondateur",
-        xp: 15000,
-        badges: ["Premier Pas", "Staff NAFE", "Fondateur"]
-      }
-    ],
+    // --- Auth helpers ---
+    // Les comptes admin injectés (avec mots de passe en clair) ont été retirés.
+    // Le premier compte créé dans ce navigateur devient admin (voir register).
 
     currentUser: () => {
       const s = session.get();
@@ -356,8 +326,8 @@
       if (list.find((u) => u.username.toLowerCase() === username.toLowerCase())) {
         throw new Error("Ce nom d'utilisateur est déjà pris.");
       }
-      // Premier compte enregistré → admin automatique (bootstrap)
-      const role = list.length === 0 ? "admin" : "user";
+      // Tant qu'aucun admin n'existe dans ce navigateur, le compte créé devient admin (bootstrap)
+      const role = list.some((u) => u.role === "admin") ? "user" : "admin";
       const user = users.add({
         email: email.trim(),
         username: username.trim(),
@@ -370,86 +340,27 @@
       return user;
     },
 
-    seedAdmins: () => {
-      const currentUsers = users.list();
-      const accounts = store.DEFAULT_ADMINS || [];
-      accounts.forEach((adm) => {
-        const hash = btoa(unescape(encodeURIComponent(adm.password)));
-        const idx = currentUsers.findIndex(
-          (u) =>
-            u.id === adm.id ||
-            u.email.toLowerCase() === adm.email.toLowerCase() ||
-            u.username.toLowerCase() === adm.username.toLowerCase()
-        );
-        if (idx === -1) {
-          users.add({
-            id: adm.id,
-            email: adm.email,
-            username: adm.username,
-            passwordHash: hash,
-            role: "admin",
-            xp: adm.xp,
-            badges: adm.badges,
-            createdAt: Date.now() - 30 * 86400000,
-          });
-        } else {
-          const existing = currentUsers[idx];
-          if (existing.role !== "admin" || !existing.passwordHash) {
-            users.update(existing.id, { role: "admin", passwordHash: hash });
-          }
-        }
-      });
+    // Supprime du navigateur les anciens comptes admin injectés (et leur session),
+    // pour que leurs mots de passe ne fonctionnent plus.
+    purgeLegacyAdmins: () => {
+      const legacy = ["us_admin_nafe", "us_staff_nafe", "us_direction_nafe"];
+      const s = session.get();
+      if (s && legacy.includes(s.userId)) session.clear();
+      users.list().forEach((u) => { if (legacy.includes(u.id)) users.remove(u.id); });
     },
 
-    loginAsAdmin: (adminEmail = "admin@nafe.gg") => {
-      store.seedAdmins();
-      const lower = (adminEmail || "").toLowerCase().trim();
-      let adm = users.list().find(
-        (u) =>
-          (u.email.toLowerCase() === lower ||
-           u.username.toLowerCase() === lower ||
-           u.id === lower) &&
-          u.role === "admin"
-      );
-      if (!adm) adm = users.list().find((u) => u.role === "admin");
-      if (adm) {
-        session.set({ userId: adm.id });
-        return adm;
-      }
-      return null;
-    },
+    hasAdmin: () => users.list().some((u) => u.role === "admin"),
 
     login: ({ email, password }) => {
-      store.seedAdmins();
       const hash = btoa(unescape(encodeURIComponent(password)));
       const lower = (email || "").toLowerCase().trim();
 
-      // Recherche par email OU par nom d'utilisateur (ex: "AdminNAFE", "admin", "Mathia", "StaffNAFE")
+      // Recherche par email OU par nom d'utilisateur
       let user = users.list().find(
         (u) =>
           (u.email.toLowerCase() === lower || u.username.toLowerCase() === lower) &&
           u.passwordHash === hash
       );
-
-      // Tolérance et raccourcis pour les comptes admin injectés
-      if (!user) {
-        if (
-          (lower === "admin@nafe.gg" || lower === "adminnafe" || lower === "admin") &&
-          (password === "admin" || password === "admin123" || password === "admin2026")
-        ) {
-          user = users.list().find((u) => u.email.toLowerCase() === "admin@nafe.gg" || u.username.toLowerCase() === "adminnafe");
-        } else if (
-          (lower === "staff@nafe.gg" || lower === "staffnafe" || lower === "staff") &&
-          (password === "staff" || password === "staff2026")
-        ) {
-          user = users.list().find((u) => u.email.toLowerCase() === "staff@nafe.gg" || u.username.toLowerCase() === "staffnafe");
-        } else if (
-          (lower === "direction@nafe.gg" || lower === "mathia" || lower === "direction") &&
-          (password === "direction" || password === "nafe2026" || password === "mathia")
-        ) {
-          user = users.list().find((u) => u.email.toLowerCase() === "direction@nafe.gg" || u.username.toLowerCase() === "mathia");
-        }
-      }
 
       if (!user) throw new Error("Email ou mot de passe incorrect.");
       session.set({ userId: user.id });
@@ -573,11 +484,6 @@
       if (fnPlayers.length === 0 && window.DEFAULT_FORTNITE_ROSTER) {
         window.DEFAULT_FORTNITE_ROSTER.forEach(p => players.add(p));
       }
-      // Inject admin accounts and ensure session if none is active
-      store.seedAdmins();
-      if (!session.get()) {
-        store.loginAsAdmin("admin@nafe.gg");
-      }
     },
 
     settings: {
@@ -622,9 +528,5 @@
   };
 
   window.store = store;
-  try {
-    store.seedAdmins();
-  } catch (e) {
-    console.warn("NAFE: seedAdmins auto-init:", e);
-  }
+  try { store.purgeLegacyAdmins(); } catch (e) { console.warn("NAFE: purgeLegacyAdmins:", e); }
 })();
