@@ -42,7 +42,9 @@ html, body { margin: 0; padding: 0; background: var(--night); color: var(--white
 }
 
 html, body {
-  font-family: 'Inter Tight', system-ui, sans-serif;
+  --font-body: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: 'Bricolage Grotesque', system-ui, sans-serif;
   font-feature-settings: "ss01", "cv11";
   -webkit-font-smoothing: antialiased;
   overflow: hidden;
@@ -74,7 +76,7 @@ button { font-family: inherit; cursor: none !important; border: none; background
 a { color: inherit; text-decoration: none; cursor: none !important; }
 
 .nafe-display { 
-  font-family: 'Bricolage Grotesque', 'Space Grotesk', system-ui, sans-serif; 
+  font-family: 'Bricolage Grotesque', system-ui, sans-serif; 
   font-weight: 800; 
   letter-spacing: -0.03em; 
 }
@@ -104,7 +106,7 @@ a { color: inherit; text-decoration: none; cursor: none !important; }
 
 /* Buttons */
 .nafe-btn {
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: 'Bricolage Grotesque', sans-serif;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.2em;
@@ -580,7 +582,7 @@ body.has-ticker {
 .nafe-card__jersey {
   position: absolute;
   right: -10px; top: -30px;
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: 'Bricolage Grotesque', sans-serif;
   font-weight: 900;
   font-size: 180px;
   letter-spacing: -0.08em;
@@ -881,7 +883,7 @@ body.has-ticker {
   margin-bottom: 30px;
 }
 .nafe-gearcard__glyph {
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: 'Bricolage Grotesque', sans-serif;
   font-weight: 900;
   font-size: 140px;
   line-height: 0.8;
@@ -1046,7 +1048,7 @@ body.has-ticker {
   width: 84px; height: 84px;
   border: 2px solid rgba(255,255,255,0.25);
   display: flex; align-items: center; justify-content: center;
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: 'Bricolage Grotesque', sans-serif;
   font-weight: 900;
   font-size: 24px;
   letter-spacing: -0.04em;
@@ -1475,7 +1477,7 @@ body.has-ticker {
   border: 1px solid rgba(255,255,255,0.15);
   padding: 14px 16px;
   color: #fff;
-  font-family: 'Inter Tight', sans-serif;
+  font-family: 'Bricolage Grotesque', sans-serif;
   font-size: 14px;
   outline: none;
   transition: border-color 0.2s;
@@ -1936,7 +1938,7 @@ body.has-ticker {
   border: 1px solid rgba(255, 255, 255, 0.1);
   color: #fff;
   padding: 10px 12px;
-  font-family: "Inter Tight", system-ui, sans-serif;
+  font-family: 'Bricolage Grotesque', system-ui, sans-serif;
   font-size: 14px;
   outline: none;
   transition: border-color 0.2s;

@@ -420,4 +420,4 @@ function Sidebar({ route, onNav }) {
   );
 }
 
-Object.assign(window, { ScoreTicker, StickyHeader, Sidebar, UserPill, SocialOverlay, NafeSymbol, NafeLogo });
+Object.assign(window, { ScoreTicker, StickyHeader, Sidebar, UserPill, NafeSymbol, NafeLogo });
